@@ -269,6 +269,27 @@
             color: #fff;
             box-shadow: 0 4px 0 #0e5a9b;
         }
+
+        /* Disclaimer Box Style */
+        .disclaimer-box {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px dashed rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            font-size: 0.9rem;
+            max-width: 650px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .disclaimer-box strong {
+            color: #ffe600;
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 5px;
+        }
     </style>
 </head>
 <body>
@@ -337,6 +358,12 @@
             <button class="btn-action btn-download" id="downloadBtn" onclick="downloadCertificate()">📥 Download</button>
             <button class="btn-action btn-share" id="shareBtn" onclick="shareCertificate()">🚀 Share Bhejo</button>
         </div>
+    </div>
+
+    <!-- Disclaimer Added Here -->
+    <div class="disclaimer-box">
+        <strong>⚠️ Disclaimer</strong>
+        Yeh tool sirf doston ke beech masti-mazaak (fun and entertainment) ke liye banaya gaya hai. Iska maksad kisi ki feelings hurt karna nahi hai. Agar aapka dost offend hota hai, toh usko ek aur certificate bana ke de do! 💀
     </div>
 
     <script>
