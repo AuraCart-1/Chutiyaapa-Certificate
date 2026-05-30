@@ -1,0 +1,577 @@
+z<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Chutiyaapa Certificate Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ff512f, #dd2476);
+            --card-bg: #ffe600;
+            --text-color: #333;
+            --border-color: #000;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        h1.app-title {
+            font-family: 'Fredoka One', cursive;
+            color: #fff;
+            text-shadow: 3px 3px 0px #000;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .form-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 30px;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-family: inherit;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            height: 90px;
+        }
+
+        button.btn-generate {
+            width: 100%;
+            background: #ff2a6d;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b3003b;
+        }
+
+        button.btn-generate:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .certificate-wrapper {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .certificate-card {
+            background: var(--card-bg);
+            border: 6px solid var(--border-color);
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 12px 12px 0px var(--border-color);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .alert-badge {
+            background: #ff3333;
+            color: white;
+            font-weight: bold;
+            padding: 5px 20px;
+            border: 3px solid #000;
+            border-radius: 10px;
+            display: inline-block;
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .cert-title {
+            font-family: 'Fredoka One', cursive;
+            color: #d60000;
+            font-size: 2.2rem;
+            text-align: center;
+            margin: 15px 0 2px 0;
+            text-transform: uppercase;
+            -webkit-text-stroke: 1px #000;
+        }
+
+        .cert-subtitle {
+            text-align: center;
+            font-weight: 800;
+            color: #222;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        /* The Box Container */
+        .roast-box {
+            background: #fff;
+            border: 3px dashed #555;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            color: #000;
+            line-height: 1.6;
+        }
+
+        .fact-section {
+            background: #f7f7f7;
+            border-left: 5px solid #ffaa00;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .roast-line {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .roast-line span.icon {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .dedication-text {
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .friend-name {
+            font-family: 'Fredoka One', cursive;
+            color: #4a00e0;
+            font-size: 2.2rem;
+            text-align: center;
+            margin: 5px 0 20px 0;
+        }
+
+        /* Dynamic Green Box */
+        .bottom-tagline {
+            background: #00cc99;
+            color: #000;
+            border: 3px solid #000;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .cert-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 10px;
+        }
+
+        .signature-block {
+            text-align: center;
+            width: 45%;
+        }
+
+        .signature-line {
+            border-top: 2px dashed #333;
+            margin-top: 5px;
+            padding-top: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .authority-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .action-container {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-action {
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #444;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .btn-action:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-download {
+            background: #00cc99;
+            color: #000;
+            box-shadow: 0 4px 0 #008866;
+        }
+
+        .btn-share {
+            background: #1877f2; /* Social media blue */
+            color: #fff;
+            box-shadow: 0 4px 0 #0e5a9b;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="app-title">🎭 Am I A Drama / Chutiyaapa Tool</h1>
+    
+    <div class="form-container" id="formContainer">
+        <div class="form-group">
+            <label for="inputName">Dost Ka Naam (Victim):</label>
+            <input type="text" id="inputName" placeholder="E.g., Hiten, Rishav" required>
+        </div>
+
+        <div class="form-group">
+            <label for="inputAuthority">Aapka Naam (Issuing Authority):</label>
+            <input type="text" id="inputAuthority" placeholder="E.g., Raju Chutiya" value="Raju Chutiya">
+        </div>
+        
+        <div class="form-group">
+            <label for="inputCategory">Kand Ki Category:</label>
+            <select id="inputCategory">
+                <option value="relationship">Relationship Drama 💔</option>
+                <option value="money">Berozgaari & Udhaar 💸</option>
+                <option value="studystud">Padhai / Corporate Overacting 📚</option>
+                <option value="lazy">Extreme Alsi / Vella 🦥</option>
+                <option value="general">Generic Chutiyaapa 🌐</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="inputCase">Case ke Facts aur Kahani Likho:</label>
+            <textarea id="inputCase" placeholder="Yahan poori kahani likho jo isne kaand kiya hai..." required></textarea>
+        </div>
+
+        <button class="btn-generate" onclick="generateCertificate()">Analyze & Roast Karo!</button>
+    </div>
+
+    <div class="certificate-wrapper" id="certWrapper">
+        <div class="certificate-card" id="certificate">
+            <div class="alert-badge">⚠️ ALERT! ⚠️</div>
+            <h2 class="cert-title">CHUTIYAAPA CERTIFICATE</h2>
+            <div class="cert-subtitle">Official Vella Organization Corporation</div>
+            
+            <div class="roast-box" id="roastBox">
+                </div>
+
+            <div class="dedication-text">Yeh Sharamnaak Puraskar Diya Jaata Hai:</div>
+            <div class="friend-name" id="certFriendName">[ Name ]</div>
+
+            <div class="bottom-tagline" id="certTagline">
+               </div>
+
+            <div class="cert-footer">
+                <div class="signature-block">
+                    <div class="authority-title" style="color: #d60000;">Lord Berozgaar 👑</div>
+                    <div class="signature-line">Chief Injustice of Timepass</div>
+                </div>
+                <div class="signature-block">
+                    <div class="authority-title" id="certAuthorityName">Raju Chutiya ✍️</div>
+                    <div class="signature-line">Official Issuing Authority</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-container">
+            <button class="btn-action" onclick="resetForm()">🔄 Try Another</button>
+            <button class="btn-action btn-download" id="downloadBtn" onclick="downloadCertificate()">📥 Download</button>
+            <button class="btn-action btn-share" id="shareBtn" onclick="shareCertificate()">🚀 Share Bhejo</button>
+        </div>
+    </div>
+
+    <script>
+        // Highly Custom Dynamic Database
+        const dynamicDatabase = {
+            relationship: {
+                roasts: [
+                    "Inki aashiqui itni gahri hai ki samne wala block karke thak gaya par inka ego abhi bhi status lagane me busy hai.",
+                    "Ek reply ke intezar me poori zindagi screen ko ghurte hue nikal denge, par doston ke call uthane me maut aati hai.",
+                    "Inka rona khatam hi nahi hota, 'pyaar me dard' dhundne nikle the, ab khud poore group ke liye dard-e-sir ban chuke hain.",
+                    "Relationship ka drama aisa chal raha hai jaise sasti Bollywood movie ka rejected script chal raha ho."
+                ],
+                inShort: [
+                    "In Short: Majnu ki sasti aur dukhi copy hain yeh!",
+                    "In Short: Ek chalta phairta toxic emotional blackmailer zone hai!",
+                    "In Short: Inka relationship status 'Complicated' nahi, balki 'Dimaag ka dahi' hai!"
+                ],
+                greenBox: [
+                    "Kyunki inko lagta hai ki inka sasta rona dekh kar inko koi National Award milne wala hai! 🏆",
+                    "Kyunki inka dimaag ab sirf reels ke sad music par hi chalta hai! 🎵",
+                    "Kyunki inko lagta hai ki itna drama karke yeh bohot bade Kabir Singh ban rahe hain! 🚬"
+                ]
+            },
+            money: {
+                roasts: [
+                    "Account balance zero hai, par baatein aisi karte hain jaise agla startup yahi khareedne wale hain.",
+                    "Doston se 500 rupiye lene ke liye jo emotional kahani banate hain, uspar web series ban sakti hai.",
+                    "Paise mangte waqt aawaz me jo masoomiyat hoti hai, lautate waqt wahi aawaz ghumshuda ho jaati hai.",
+                    "Gareebi ka rona rote hain par har teesre din inka 'Urgent Expenses' ka naya bahana taiyar rehta hai."
+                ],
+                inShort: [
+                    "In Short: Bankrupt dimaag aur khali jeb ka adbhut sangam!",
+                    "In Short: Ek permanent udhaar-jeevi prani hain yeh!",
+                    "In Short: Inka financial status desh ki economy se bhi zyada kharab hai!"
+                ],
+                greenBox: [
+                    "Kyunki paise lautane ke naam par inko mirgi ke daure aane lagte hain! 💸",
+                    "Kyunki inko lagta hai ki doston ka paisa 'Non-Refundable Deposit' hota hai! 📉",
+                    "Kyunki inka chutiyaapa har mahine ki pehli tareekh ko double ho jata hai! 💳"
+                ]
+            },
+            studystud: {
+                roasts: [
+                    "Syllabus dekh kar rona shuru karte hain aur exam ke ek raat pehle tak sirf reels scroll karte hain.",
+                    "5 minute padhne ke baad, poore ghar me aesa mahool banate hain jaise UPSC crack karne wale hon.",
+                    "Padhai ki baatein sirf tab hoti hain jab doston ko depress karna ho, khud toh bas pass hone ke jugaad me rehte hain.",
+                    "Inki corporate overacting dekh kar CEO bhi resign kar de, din bhar kaam ka rona par output zero."
+                ],
+                inShort: [
+                    "In Short: Padhte kam hain aur padhai ka dhindora zyada peet-te hain!",
+                    "In Short: Ek number ke LinkedIn gyaani aur asliyat me velle hain!",
+                    "In Short: Inka future bright nahi, bas screen ki brightness high hai!"
+                ],
+                greenBox: [
+                    "Kyunki poora syllabus chhod kar yeh sirf doston ka dimaag khane me expert hain! 🧠",
+                    "Kyunki inko lagta hai ki thoda sa rona ro kar yeh corporate ke agle daamad banenge! 💼",
+                    "Kyunki inki overacting ka koi tod nahi hai is dharti par! 🎭"
+                ]
+            },
+            lazy: {
+                roasts: [
+                    "Kumbhkaran bhi inki neend aur aalas dekh kar retirement le le.",
+                    "Bed se uthne me itna sochte hain jaise inko chand par land karne ka calculation karna ho.",
+                    "Din bhar sote hain par thakne ka bahana inka hamesha ready rehta hai.",
+                    "Inse bada vella dhundna is brahmand me ashambhav hai, hilna bhi inke liye ek physical task hai."
+                ],
+                inShort: [
+                    "In Short: Is dharti par chalta-phirta bedrest ka udaharan!",
+                    "In Short: Ek permanent alsi aur sasti sofa-cum-bed jaisi zindagi!",
+                    "In Short: Inki active life sirf sapno me hi chalti hai!"
+                ],
+                greenBox: [
+                    "Kyunki inko hilne me bhi sadiyon ka waqt lag jata hai! 🦥",
+                    "Kyunki inka dimaag aur sharir dono permanent shanti-shala me ja chuke hain! 🛋️",
+                    "Kyunki inko lagta hai ki bed par pade rehne se ye duniya badal denge! 🌍"
+                ]
+            },
+            general: {
+                roasts: [
+                    "Aisi ajeeb harkatein karte hain ki bhagwan bhi upar se sochta hoga ki isko banate waqt kaun sa chemical locha hua tha.",
+                    "Inke dimaag ka fuse kabka ud chuka hai, bas shareer bina dimaag ke dharti par ghum raha hai.",
+                    "Inki baatein sun kar dosto ko samajh nahi aata ki hasna hai ya inke dimaag ke liye chanda ikattha karna hai.",
+                    "Harkatein aisi hain ki inke aas-paas rehne walo ko alag se mental trauma allowance milna chahiye."
+                ],
+                inShort: [
+                    "In Short: Ek chalta phirta disaster management zone!",
+                    "In Short: Bina logic aur dimaag ka sasta robot!",
+                    "In Short: Inka poora existance hi ek unexpected error hai!"
+                ],
+                greenBox: [
+                    "Kyunki inka chutiyaapa ab out of control ho chuka hai! 🎯",
+                    "Kyunki inko lagta hai ki aisi behuda harkat karke ye cool ban rahe hain! 😎",
+                    "Kyunki inko sach me ab ek acche treatment ki zaroorat hai! 🩺"
+                ]
+            }
+        };
+
+        // Helper function to pick a random item from any array
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function generateCertificate() {
+            const name = document.getElementById('inputName').value.trim();
+            const authorityName = document.getElementById('inputAuthority').value.trim() || "Raju Chutiya";
+            const category = document.getElementById('inputCategory').value;
+            const customCase = document.getElementById('inputCase').value.trim();
+
+            if (!name || !customCase) {
+                alert("Oye! Dost ka naam aur Case ke facts likhna zaroori hai!");
+                return;
+            }
+
+            // Target the dynamic content system
+            const dataset = dynamicDatabase[category] || dynamicDatabase.general;
+
+            // Pick 2 distinct random roasts
+            let roastArray = [...dataset.roasts];
+            let firstRoast = getRandomItem(roastArray);
+            roastArray = roastArray.filter(r => r !== firstRoast);
+            let secondRoast = getRandomItem(roastArray);
+
+            // Select random In Short and Green Box taglines
+            let randomInShort = getRandomItem(dataset.inShort);
+            let randomGreenBox = getRandomItem(dataset.greenBox);
+
+            // Inject Content dynamically
+            let boxHTML = `
+                <div class="fact-section">
+                    <strong>📋 CRITICAL EVIDENCE (CASE FACTS):</strong><br>
+                    <span style="font-style: italic; color: #555;">"${customCase}"</span>
+                </div>
+                <div class="roast-line">
+                    <span class="icon">🔥</span>
+                    <div><strong>Deep Analysis:</strong> ${firstRoast}</div>
+                </div>
+                <div class="roast-line">
+                    <span class="icon">💀</span>
+                    <div><strong>Verdict:</strong> ${secondRoast}</div>
+                </div>
+                <div class="roast-line" style="margin-top: 15px; font-weight: 800; color: #d60000; border-top: 1px dashed #bbb; padding-top: 10px;">
+                    <span class="icon">🚨</span>
+                    <div>${randomInShort}</div>
+                </div>
+            `;
+
+            document.getElementById('roastBox').innerHTML = boxHTML;
+            document.getElementById('certFriendName').innerText = name;
+            document.getElementById('certAuthorityName').innerText = authorityName + " ✍️";
+            document.getElementById('certTagline').innerText = randomGreenBox;
+
+            document.getElementById('formContainer').style.display = 'none';
+            document.getElementById('certWrapper').style.display = 'flex';
+        }
+
+        function resetForm() {
+            document.getElementById('formContainer').style.display = 'block';
+            document.getElementById('certWrapper').style.display = 'none';
+        }
+
+        // Fixed Download Function
+        function downloadCertificate() {
+            const certElement = document.getElementById('certificate');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const friendName = document.getElementById('certFriendName').innerText;
+            
+            downloadBtn.innerText = "Generating...";
+            downloadBtn.disabled = true;
+
+            html2canvas(certElement, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: null
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `${friendName}_Chutiyaapa_Certificate.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                
+                downloadBtn.innerText = "📥 Download";
+                downloadBtn.disabled = false;
+            });
+        }
+
+        // New Native Share Function
+        function shareCertificate() {
+            const certElement = document.getElementById('certificate');
+            const shareBtn = document.getElementById('shareBtn');
+            const friendName = document.getElementById('certFriendName').innerText;
+            
+            shareBtn.innerText = "Wait...";
+            shareBtn.disabled = true;
+
+            // Step 1: Create Canvas
+            html2canvas(certElement, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: null
+            }).then(canvas => {
+                // Step 2: Convert to Blob (File)
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], `${friendName}_Certificate.png`, { type: 'image/png' });
+                    const toolUrl = window.location.href; // Dynamically fetches your website URL
+                    const shareText = `Bhai ${friendName} ka 'Chutiyaapa Certificate' generate ho gaya hai! 😂 Dekh zara inke kaand. Apna certificate yahan banao: ${toolUrl}`;
+
+                    // Step 3: Check if mobile device supports native file sharing
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({
+                                title: 'Chutiyaapa Certificate',
+                                text: shareText,
+                                files: [file]
+                            });
+                        } catch (err) {
+                            console.log('User cancelled share', err);
+                        }
+                    } else {
+                        // Fallback for Desktop or unsupported browsers
+                        alert("Aapka browser direct image share support nahi karta. Image download ho rahi hai aur link copy ho gaya hai. Aap ise manually bhej sakte hain!");
+                        
+                        // Copy URL to clipboard
+                        navigator.clipboard.writeText(shareText);
+                        
+                        // Trigger regular download
+                        const link = document.createElement('a');
+                        link.download = `${friendName}_Chutiyaapa_Certificate.png`;
+                        link.href = canvas.toDataURL("image/png");
+                        link.click();
+                    }
+
+                    shareBtn.innerText = "🚀 Share Bhejo";
+                    shareBtn.disabled = false;
+                }, 'image/png');
+            });
+        }
+    </script>
+</body>
+</html>
